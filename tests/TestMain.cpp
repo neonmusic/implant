@@ -24,6 +24,7 @@ void runPokeyPlayerTests();
 
 int main()
 {
+    std::cout << std::unitbuf; // ogni riga esce subito: se qualcosa si ferma, si vede dove
     runOscillatorTests();
     runEnvelopeTests();
     runChipTests();

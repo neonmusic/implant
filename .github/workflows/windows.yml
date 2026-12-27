@@ -27,7 +27,11 @@ jobs:
 
       - name: Tests
         continue-on-error: true # l'installer esce comunque; se qualcosa non va lo si legge qui
-        run: build-windows\ImplantTests_artefacts\Release\ImplantTests.exe
+        shell: cmd
+        run: |
+          build-windows\ImplantTests_artefacts\Release\ImplantTests.exe
+          echo Uscita dei test: %ERRORLEVEL%
+          exit /b %ERRORLEVEL%
 
       - name: Installer
         shell: pwsh
