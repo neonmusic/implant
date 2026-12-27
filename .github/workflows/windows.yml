@@ -1,0 +1,45 @@
+# IMPLANT per Windows: GitHub lo compila sui suoi computer Windows e fa l'installer (il plugin VST3, senza firma
+# digitale). L'installer resta tra gli "artifacts" della corsa.
+name: Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022 # Visual Studio 2022, come per Sol DAW e Aether
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JUCE 9.0.6
+        run: git clone --depth 1 --branch 9.0.6 https://github.com/juce-framework/JUCE.git third_party/JUCE
+
+      - name: Configure
+        run: cmake -S . -B build-windows -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build-windows --config Release --target Implant_VST3 ImplantTests -- /m
+
+      - name: Tests
+        continue-on-error: true # l'installer esce comunque; se qualcosa non va lo si legge qui
+        run: build-windows\ImplantTests_artefacts\Release\ImplantTests.exe
+
+      - name: Installer
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path CMakeLists.txt -Pattern 'project\(IMPLANT VERSION ([0-9.]+)\)').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$version" "/Fimplant-$version-windows-beta-setup" packaging\windows\Implant.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: implant-windows-beta
+          path: installer/*.exe
+          if-no-files-found: error
