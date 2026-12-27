@@ -119,6 +119,12 @@ target_link_libraries(ImplantTests
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)
 
+# I test creano il plugin intero sullo stack (più di 1 MB): Windows dà 1 MB, come Linux ne diamo 8. Il plugin vero no:
+# la DAW lo crea con new
+if(MSVC)
+    target_link_options(ImplantTests PRIVATE /STACK:8388608)
+endif()
+
 # Prova del plugin come lo vede una DAW (lo carica dal file, suona, salva e ricarica lo stato)
 juce_add_console_app(HostCheck
     PRODUCT_NAME "HostCheck")
