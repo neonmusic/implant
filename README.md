@@ -35,6 +35,11 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
+## How it is made
+
+The design notes, one per phase, are in [`docs/en`](docs/en): the idea, the SID, polyphony, the AY, Paula, POKEY,
+the presets and the player tricks.
+
 ## Licence
 
 Free and open source under the GNU AGPL v3 (see `LICENSE`). The chip engines are written from scratch from the
