@@ -13,7 +13,8 @@ AppName={#AppName}
 AppVersion={#AppVersion}
 AppPublisher=Neon
 AppPublisherURL=https://github.com/neonmusic/implant
-DefaultDirName={autopf}\Neon\IMPLANT ; qui solo il programma per disinstallarlo: il plugin va nella cartella dei VST3
+; Qui solo il programma per disinstallarlo: il plugin va nella cartella dei VST3
+DefaultDirName={autopf}\Neon\IMPLANT
 DisableDirPage=yes
 DisableProgramGroupPage=yes
 OutputDir={#Root}\installer
