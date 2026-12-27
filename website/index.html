@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMPLANT · free retro chip synth with a patchbay</title>
+<meta name="description" content="IMPLANT is a free VST3 and LV2 synth: plug a SID, AY-3-8910, Paula or POKEY chip into the drawer and patch its sound. For Sol DAW and other DAWs, Linux and Windows. Made by Neon.">
+<link rel="icon" type="image/png" href="images/favicon.png">
+<style>
+:root {
+  --window: #08090b;
+  --panel: #0f1114;
+  --raised: #16181c;
+  --outline: #262a31;
+  --text: #d9dbe0;
+  --dim: #7c818b;
+  --red: #ff3b45;
+  --red-light: #ff5a60;
+  --red-dark: #7e1c22;
+  --violet: #b07cff;
+  --cut: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--window);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", sans-serif;
+}
+a { color: var(--red-light); }
+code, pre { font-family: ui-monospace, "DejaVu Sans Mono", "Ubuntu Mono", monospace; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+/* Gli angoli tagliati di Sol DAW */
+.chamfer {
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)),
+                     calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+
+/* --- Barra in alto --- */
+nav { position: sticky; top: 0; z-index: 10; background: rgba(8, 9, 11, 0.92); border-bottom: 1px solid var(--outline); backdrop-filter: blur(6px); }
+nav .wrap { display: flex; align-items: center; gap: 24px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: 0.06em; }
+.brand svg { width: 34px; height: 17px; }
+.brand b { color: var(--red); font-weight: 300; }
+nav .links { margin-left: auto; display: flex; gap: 22px; }
+nav .links a { color: var(--dim); text-decoration: none; font-size: 15px; }
+nav .links a:hover { color: var(--text); }
+
+/* --- Il sole che sorge --- */
+.hero { padding: 72px 0 56px; text-align: center; position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; left: 50%; top: 40px; width: 640px; height: 320px; transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 100%, rgba(176, 124, 255, 0.18), rgba(255, 59, 69, 0.08) 45%, transparent 70%);
+  pointer-events: none;
+}
+.sun { width: 260px; max-width: 70%; height: auto; display: block; margin: 0 auto 28px; overflow: visible; }
+.sun rect { transform-box: fill-box; transform-origin: 50% 100%; animation: dance 2.4s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.37s); }
+.sun .glow { filter: blur(10px); opacity: 0.55; }
+@keyframes dance { from { transform: scaleY(0.82); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .sun rect { animation: none; } }
+h1 { margin: 0; font-size: clamp(44px, 9vw, 84px); line-height: 1; letter-spacing: 0.08em; font-weight: 800; }
+h1 b { color: var(--red); font-weight: 300; }
+.tagline { margin: 18px auto 0; max-width: 620px; font-size: 20px; color: var(--text); }
+.tagline em { color: var(--violet); font-style: normal; }
+.actions { margin-top: 34px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.button {
+  display: inline-block; padding: 14px 26px; font-weight: 700; text-decoration: none; font-size: 17px;
+  --cut: 10px;
+}
+.button.primary { background: var(--red); color: #0c0d10; }
+.button.primary:hover { background: var(--red-light); }
+.button.secondary { background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--red-dark); }
+.button.secondary:hover { background: #1f2228; }
+.small { color: var(--dim); font-size: 14px; margin-top: 14px; }
+
+/* --- Il programma --- */
+.screen { margin: 10px auto 0; max-width: 960px; background: var(--panel); border: 1px solid var(--outline); --cut: 18px; }
+.screen img { display: block; width: 100%; height: auto; }
+.screen .empty { aspect-ratio: 16 / 9; display: grid; place-items: center; color: var(--dim); font-size: 15px; }
+
+/* --- Sezioni --- */
+section { padding: 72px 0; border-top: 1px solid var(--outline); }
+h2 { font-size: 32px; margin: 0 0 8px; letter-spacing: 0.02em; }
+h2 + p.lead { margin: 0 0 36px; color: var(--dim); font-size: 18px; max-width: 700px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--panel); padding: 22px 22px 20px; position: relative; }
+.card::after { content: ""; position: absolute; left: var(--cut); right: var(--cut); top: 0; height: 2px; background: var(--red); }
+.card.violet::after { background: var(--violet); }
+.card h3 { margin: 4px 0 8px; font-size: 18px; }
+.card p { margin: 0; color: var(--dim); font-size: 15px; }
+
+/* --- Scarica --- */
+.download { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: start; }
+.download > * { min-width: 0; }
+.box { background: var(--panel); padding: 26px; }
+.box h3 { margin-top: 0; }
+.box + .box { margin-top: 20px; }
+pre { background: var(--window); border: 1px solid var(--outline); padding: 14px 16px; overflow-x: auto; font-size: 14px; color: var(--text); }
+ul.plain { padding-left: 20px; color: var(--dim); overflow-wrap: anywhere; }
+ul.plain li { margin: 6px 0; }
+ul.plain strong { color: var(--text); font-weight: 600; }
+
+/* --- Neon, chi fa Sol DAW --- */
+.neon { display: block; overflow: visible; }
+.support { text-align: center; }
+.support .neon { width: 170px; height: auto; margin: 0 auto; }
+.support h2 { font-size: 40px; margin-top: 22px; }
+.support p { max-width: 640px; margin: 14px auto; font-size: 18px; }
+.support .quiet { color: var(--dim); font-size: 15px; }
+footer .maker { display: flex; align-items: center; gap: 10px; }
+footer .neon { width: 64px; height: auto; }
+.coffee { font-size: 26px; vertical-align: -3px; margin-right: 8px; }
+
+footer { border-top: 1px solid var(--outline); padding: 34px 0 50px; color: var(--dim); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+
+@media (max-width: 760px) {
+  nav .links a.hide-small { display: none; }
+  .download { grid-template-columns: 1fr; }
+  section { padding: 54px 0; }
+}
+
+/* --- IMPLANT --- */
+h1.implant { letter-spacing: 0.32em; font-weight: 300; padding-left: 0.32em;
+  background: linear-gradient(90deg, #ff8a8f, #e07cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand.implant span { letter-spacing: 0.3em; font-weight: 400; color: #ff8a8f; }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.chip { background: var(--panel); position: relative; }
+.chip::after { content: ""; position: absolute; left: var(--cut); right: var(--cut); top: 0; height: 2px; background: var(--red); }
+.chip.violet::after { background: var(--violet); }
+.chip img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--outline); }
+.chip .text { padding: 18px 22px 20px; }
+.chip h3 { margin: 0 0 6px; font-size: 19px; }
+.chip h3 small { color: var(--dim); font-weight: 400; font-size: 15px; margin-left: 6px; }
+.chip p { margin: 0; color: var(--dim); font-size: 15px; }
+.wide { margin-top: 18px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .grid.three { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
+@media (max-width: 760px) { .chips { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- Il logo di Neon (chi fa Sol DAW): le lettere come tubi al neon, dal rosso al viola come il sole di Sol DAW -->
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="neon-colour" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="146" y2="0">
+      <stop offset="0" stop-color="#ff5a60"/><stop offset="1" stop-color="#b07cff"/>
+    </linearGradient>
+    <filter id="neon-glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="2.4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <symbol id="neon-logo" viewBox="0 0 146 56">
+      <g fill="none" stroke="url(#neon-colour)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon-glow)">
+        <path d="M6 40V12l22 28V12"/>
+        <path d="M62 12H42v28h20M42 26h15"/>
+        <circle cx="90" cy="26" r="14"/>
+        <path d="M118 40V12l22 28V12"/>
+      </g>
+      <path d="M6 50h134" stroke="url(#neon-colour)" stroke-width="1.4" opacity="0.55"/>
+    </symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand implant" href="#top" aria-label="IMPLANT">
+      <svg viewBox="0 0 130 65" aria-hidden="true"><rect x="1.9" y="46.3" width="6.2" height="18.7" fill="#ff5a60"/><rect x="11.9" y="23.7" width="6.2" height="41.3" fill="#f85d6d"/><rect x="21.9" y="25.7" width="6.2" height="39.3" fill="#f2607a"/><rect x="31.9" y="9.4" width="6.2" height="55.6" fill="#eb6288"/><rect x="41.9" y="14.8" width="6.2" height="50.2" fill="#e56595"/><rect x="51.9" y="6.6" width="6.2" height="58.4" fill="#de68a2"/><rect x="61.9" y="8.3" width="6.2" height="56.7" fill="#d86bb0"/><rect x="71.9" y="10.7" width="6.2" height="54.3" fill="#d16ebd"/><rect x="81.9" y="7.2" width="6.2" height="57.8" fill="#ca71ca"/><rect x="91.9" y="19.5" width="6.2" height="45.5" fill="#c474d7"/><rect x="101.9" y="14.8" width="6.2" height="50.2" fill="#bd76e4"/><rect x="111.9" y="33.6" width="6.2" height="31.4" fill="#b779f2"/><rect x="121.9" y="40.0" width="6.2" height="25.0" fill="#b07cff"/></svg>
+      <span>IMPLANT</span>
+    </a>
+    <div class="links">
+      <a class="hide-small" href="#chips">Chips</a>
+      <a href="#download">Download</a>
+      <a href="#support">Support</a>
+      <a class="hide-small" data-link="soldaw" href="#">Sol DAW</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <svg class="sun" viewBox="0 0 130 65" role="img" aria-label="The IMPLANT logo: the Sol sunrise made of equalizer bars">
+      <g class="glow"><rect x="1.9" y="46.3" width="6.2" height="18.7" fill="#ff5a60" style="--i:0"/><rect x="11.9" y="23.7" width="6.2" height="41.3" fill="#f85d6d" style="--i:1"/><rect x="21.9" y="25.7" width="6.2" height="39.3" fill="#f2607a" style="--i:2"/><rect x="31.9" y="9.4" width="6.2" height="55.6" fill="#eb6288" style="--i:3"/><rect x="41.9" y="14.8" width="6.2" height="50.2" fill="#e56595" style="--i:4"/><rect x="51.9" y="6.6" width="6.2" height="58.4" fill="#de68a2" style="--i:5"/><rect x="61.9" y="8.3" width="6.2" height="56.7" fill="#d86bb0" style="--i:6"/><rect x="71.9" y="10.7" width="6.2" height="54.3" fill="#d16ebd" style="--i:7"/><rect x="81.9" y="7.2" width="6.2" height="57.8" fill="#ca71ca" style="--i:8"/><rect x="91.9" y="19.5" width="6.2" height="45.5" fill="#c474d7" style="--i:9"/><rect x="101.9" y="14.8" width="6.2" height="50.2" fill="#bd76e4" style="--i:10"/><rect x="111.9" y="33.6" width="6.2" height="31.4" fill="#b779f2" style="--i:11"/><rect x="121.9" y="40.0" width="6.2" height="25.0" fill="#b07cff" style="--i:12"/></g>
+      <g><rect x="1.9" y="46.3" width="6.2" height="18.7" fill="#ff5a60" style="--i:0"/><rect x="11.9" y="23.7" width="6.2" height="41.3" fill="#f85d6d" style="--i:1"/><rect x="21.9" y="25.7" width="6.2" height="39.3" fill="#f2607a" style="--i:2"/><rect x="31.9" y="9.4" width="6.2" height="55.6" fill="#eb6288" style="--i:3"/><rect x="41.9" y="14.8" width="6.2" height="50.2" fill="#e56595" style="--i:4"/><rect x="51.9" y="6.6" width="6.2" height="58.4" fill="#de68a2" style="--i:5"/><rect x="61.9" y="8.3" width="6.2" height="56.7" fill="#d86bb0" style="--i:6"/><rect x="71.9" y="10.7" width="6.2" height="54.3" fill="#d16ebd" style="--i:7"/><rect x="81.9" y="7.2" width="6.2" height="57.8" fill="#ca71ca" style="--i:8"/><rect x="91.9" y="19.5" width="6.2" height="45.5" fill="#c474d7" style="--i:9"/><rect x="101.9" y="14.8" width="6.2" height="50.2" fill="#bd76e4" style="--i:10"/><rect x="111.9" y="33.6" width="6.2" height="31.4" fill="#b779f2" style="--i:11"/><rect x="121.9" y="40.0" width="6.2" height="25.0" fill="#b07cff" style="--i:12"/></g>
+    </svg>
+    <h1 class="implant">IMPLANT</h1>
+    <p class="tagline">A strange machine for nerdy musicians. Open the drawer, plug in a <em>retro console chip</em>, and send its sound through a patchbay.</p>
+    <div class="actions">
+      <a class="button primary chamfer" href="#download">Download free</a>
+      <a class="button secondary chamfer" href="#chips">See the chips</a>
+    </div>
+    <p class="small">Free forever · Open source (GNU AGPL v3) · VST3 and LV2 plugin · Linux and Windows (beta) · Made for Sol DAW, works in other DAWs</p>
+  </div>
+  <div class="wrap">
+    <div class="screen chamfer">
+      <img src="images/implant-sid.jpg" alt="IMPLANT with the SID chip: three voices, the chip drawer and the patchbay" width="1360" height="860">
+    </div>
+  </div>
+</header>
+
+<section id="chips">
+  <div class="wrap">
+    <h2>Four chips in the drawer</h2>
+    <p class="lead">Each chip is rebuilt from scratch from how the real one behaves: its quirks, its filters, its noise. Drag one into the drawer and play.</p>
+    <div class="chips">
+      <div class="chip chamfer"><img src="images/chip-sid.jpg" alt="The SID page" loading="lazy" width="870" height="780"><div class="text"><h3>SID <small>Commodore 64</small></h3><p>The 6581 and the 8580: three voices, pulse width, ring and sync, and the famous filter with its 6581 grit.</p></div></div>
+      <div class="chip chamfer violet"><img src="images/chip-ay.jpg" alt="The AY-3-8910 page" loading="lazy" width="870" height="780"><div class="text"><h3>AY-3-8910 / YM2149 <small>Spectrum, Amstrad, MSX, Atari ST</small></h3><p>Square tones, noise and the buzzer envelope that made the basses of a generation.</p></div></div>
+      <div class="chip chamfer violet"><img src="images/chip-paula.jpg" alt="The Paula page" loading="lazy" width="870" height="780"><div class="text"><h3>Paula <small>Amiga 500 / 1200</small></h3><p>Four 8-bit sample channels, hard stereo and the LED filter. Drop your own WAVs on a channel.</p></div></div>
+      <div class="chip chamfer"><img src="images/chip-pokey.jpg" alt="The POKEY page" loading="lazy" width="870" height="780"><div class="text"><h3>POKEY <small>Atari 400 / 800 / XL / XE</small></h3><p>Four channels as 8-bit or 16-bit voices, the polynomial distortions and the high-pass filter that makes the Atari phaser.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>More than a chip</h2>
+    <p class="lead">The tricks of the old music players and a modular corner to make the chips do things they never did.</p>
+    <div class="grid three">
+      <div class="card chamfer"><h3>Up to 8 chips</h3><p>For chords and polyphony: MONO, LAYER or VOICE, one chip or eight playing together.</p></div>
+      <div class="card chamfer violet"><h3>Player tricks</h3><p>Arpeggio chords, vibrato, slide, glide, noise hits, PWM and filter sweeps, written 50 or 60 times a second like the trackers of the time.</p></div>
+      <div class="card chamfer"><h3>Patchbay</h3><p>Every voice, oscillator and envelope on a jack: patch them into a filter, a VCA, an LFO and a mult with real-looking cables.</p></div>
+      <div class="card chamfer violet"><h3>160 presets</h3><p>Leads, basses, pads, arps and drums for every chip, plus Generate for a new sound with one click. Save your own and share them.</p></div>
+      <div class="card chamfer"><h3>Safe Output</h3><p>A limiter on the way out, so a wild patch can't blow your ears or your speakers.</p></div>
+      <div class="card chamfer"><h3>Five skins</h3><p>The same machine in different metals and colours. The window scales to your screen.</p></div>
+    </div>
+    <div class="screen chamfer wide">
+      <img src="images/implant-player-pokey.jpg" alt="The POKEY chip with the PLAYER TRICKS page open" loading="lazy" width="1360" height="860">
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="lead">For Linux and Windows. Free, no account, no trial, nothing to unlock.</p>
+    <div class="download">
+      <div>
+        <div class="box chamfer">
+          <h3>Linux (.deb)</h3>
+          <p>For Ubuntu 24.04, Linux Mint 22 and newer, 64-bit. VST3 and LV2.</p>
+          <p><a class="button primary chamfer" data-link="deb" href="#">Download IMPLANT</a></p>
+          <p>Then install it from the terminal, in the folder where you saved it:</p>
+          <pre>sudo apt install ./implant_0.1.0_amd64.deb</pre>
+          <p class="small">Or open the file with a double-click: your software manager installs it.</p>
+        </div>
+        <div class="box chamfer">
+          <h3>Windows (beta)</h3>
+          <p>For Windows 10 and 11, 64-bit. VST3.</p>
+          <p><a class="button primary chamfer" data-link="windows" href="#">Download IMPLANT for Windows</a></p>
+          <p>Open the file you saved and follow the installer.</p>
+          <p class="small">The installer is <em>not digitally signed</em>, so the first time Windows shows a blue warning (SmartScreen): choose <em>More info → Run anyway</em>.</p>
+        </div>
+      </div>
+      <div>
+        <ul class="plain">
+          <li><strong>In Sol DAW</strong>: Settings → Plugins → Scan, then on a MIDI track choose Instrument → Plugin → IMPLANT.</li>
+          <li><strong>In other DAWs</strong>: let the DAW rescan its plugins and put IMPLANT on an instrument track.</li>
+          <li><strong>Where it goes</strong>: <code>/usr/lib/vst3</code> and <code>/usr/lib/lv2</code> on Linux, <code>C:\Program Files\Common Files\VST3</code> on Windows.</li>
+          <li><strong>macOS</strong>: not yet.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="support" class="support">
+  <div class="wrap">
+    <svg class="neon" viewBox="0 0 146 56" role="img" aria-label="Neon"><use href="#neon-logo"/></svg>
+    <h2>Support Neon</h2>
+    <p>IMPLANT is free and always will be: no ads, no account, no paid version.</p>
+    <p>It is made by <strong>Neon</strong>, the small independent team behind <a data-link="soldaw" href="#">Sol DAW</a>. If IMPLANT ends up in your songs, you can support its development.</p>
+    <div class="actions">
+      <a class="button primary chamfer" data-link="kofi" href="#"><span class="coffee" aria-hidden="true">☕</span>Support us on Ko-fi</a>
+    </div>
+    <p class="quiet">Can't donate? Make a song with IMPLANT and tell someone about it. That helps too.</p>
+  </div>
+</section>
+
+<section id="source">
+  <div class="wrap">
+    <h2>The code is yours</h2>
+    <p class="lead">IMPLANT is free software under the GNU AGPL v3: read it, change it, share it.</p>
+    <div class="grid">
+      <div class="card chamfer"><h3>Found a bug?</h3><p>Tell us on GitHub. Or fix it yourself, even with an AI assistant at your side, and send the fix back so everyone gets it.</p></div>
+      <div class="card chamfer"><h3>Build it yourself</h3><p>C++ and JUCE, built with CMake. The instructions are in the repository.</p></div>
+      <div class="card chamfer"><h3>Get the source</h3><p><a data-link="github" href="#">IMPLANT on GitHub</a></p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="maker"><svg class="neon" viewBox="0 0 146 56" role="img" aria-label="Neon"><use href="#neon-logo"/></svg>© 2026 Neon · IMPLANT is free software (GNU AGPL v3)</span>
+    <span>Built with JUCE · VST is a trademark of Steinberg Media Technologies GmbH · Commodore, Atari and Amiga are trademarks of their owners</span>
+  </div>
+</footer>
+
+<script>
+  // I collegamenti, tutti qui: a ogni nuova versione si cambiano i due file da scaricare (deb e windows)
+  const links = {
+    github: "https://github.com/neonmusic/implant",
+    soldaw: "https://neonmusic.github.io/sol-daw/",
+    kofi: "https://ko-fi.com/neonmusic65785",
+    deb: "https://github.com/neonmusic/implant/releases/download/v0.1.0/implant_0.1.0_amd64.deb",
+    windows: "https://github.com/neonmusic/implant/releases/download/v0.1.0/implant-0.1.0-windows-beta-setup.exe"
+  };
+
+  for (const a of document.querySelectorAll("[data-link]"))
+  {
+    if (links[a.dataset.link])
+      a.href = links[a.dataset.link];
+    else
+    {
+      a.removeAttribute("href");
+      a.style.opacity = "0.55";
+      a.style.cursor = "default";
+      a.append(" (coming soon)");
+    }
+  }
+</script>
+<!-- Le visite: le conta GoatCounter (niente cookie), le vede solo Neon su soldawneon.goatcounter.com -->
+<script data-goatcounter="https://soldawneon.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
