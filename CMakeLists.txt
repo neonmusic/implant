@@ -169,3 +169,26 @@ target_link_libraries(EditorSnapshot
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)
+
+# Un giro della finestra registrato fotogramma per fotogramma, per i video (tools/EditorTour.cpp)
+juce_add_console_app(EditorTour
+    PRODUCT_NAME "EditorTour")
+
+target_sources(EditorTour
+    PRIVATE
+        ${IMPLANT_CORE_SOURCES}
+        ${IMPLANT_PLUGIN_SOURCES}
+        tools/EditorTour.cpp)
+
+target_compile_definitions(EditorTour
+    PRIVATE
+        JUCE_MODAL_LOOPS_PERMITTED=1 # i timer delle animazioni girano mentre si registra
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0)
+
+target_link_libraries(EditorTour
+    PRIVATE
+        juce::juce_audio_utils
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_warning_flags)

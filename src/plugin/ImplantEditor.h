@@ -28,6 +28,11 @@ public:
     // Aggiorna subito misuratori, scope e LED (lo fa il timer; serve a chi fotografa la finestra)
     void refreshNow() { timerCallback(); }
 
+    // Per chi registra un giro della finestra (tools/EditorTour): gli stessi comandi del cassettino e dei due tasti
+    void insertChip (ImplantUi::ChipKind kind) { bay.insert (kind); }
+    void toggleDrawer() { bay.toggleDrawer(); }
+    void showPlayerPage (bool player) { pageTabs.setPlayer (player); }
+
     static constexpr int pageWidth = 1360, pageHeight = 860;
 
 private:
