@@ -10,7 +10,7 @@
 
 namespace
 {
-    constexpr int block = 512;
+    static constexpr int block = 512;
 
     void set (ImplantProcessor& p, const juce::String& id, float plain)
     {
@@ -146,7 +146,7 @@ namespace
 void runPaulaPlayerTests()
 {
     std::cout << "\nPlayer di Paula\n";
-    constexpr double rate = 48000.0;
+    static constexpr double rate = 48000.0;
     const auto sampleWave = PaulaSamples::numWaves();
 
     {
@@ -337,7 +337,7 @@ void runPaulaPlayerTests()
 
     {
         // Da ascoltare: dal plugin intero, a 44.1 kHz, in stereo (la patchbay di serie: Paula com'è)
-        constexpr double wavRate = TestAudio::sampleRate;
+        static constexpr double wavRate = TestAudio::sampleRate;
         bool written = true;
         auto save = [&written] (const juce::String& name, const Played& out, float gain)
         {

@@ -13,8 +13,8 @@
 
 namespace
 {
-    constexpr double rate = 48000.0;
-    constexpr int block = 512;
+    static constexpr double rate = 48000.0;
+    static constexpr int block = 512;
 
     // Un SID pronto: volume al massimo, nessun filtro
     std::unique_ptr<SidChip> makeChip (double sampleRate = rate)
@@ -434,7 +434,7 @@ void runChipTests()
     {
         // Da ascoltare, a 44.1 kHz: le tre voci una per una e il mix; la classica spazzata del filtro; la risonanza
         bool written = true;
-        constexpr double wavRate = TestAudio::sampleRate;
+        static constexpr double wavRate = TestAudio::sampleRate;
 
         {
             auto chip = makeChip (wavRate);

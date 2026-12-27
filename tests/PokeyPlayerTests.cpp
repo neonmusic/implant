@@ -11,8 +11,8 @@
 
 namespace
 {
-    constexpr int block = 512;
-    constexpr double rate = 48000.0;
+    static constexpr int block = 512;
+    static constexpr double rate = 48000.0;
 
     void set (ImplantProcessor& p, const juce::String& id, float plain)
     {
@@ -301,7 +301,7 @@ void runPokeyPlayerTests()
 
     {
         // Da ascoltare (44.1 kHz)
-        constexpr double wavRate = TestAudio::sampleRate;
+        static constexpr double wavRate = TestAudio::sampleRate;
         bool written = true;
         std::vector<float> all;
         const auto silence = std::vector<float> ((size_t) (0.5 * wavRate), 0.0f);
@@ -315,7 +315,7 @@ void runPokeyPlayerTests()
 
         // Una sequenza di note: (inizio in sedicesimi, nota, lunghezza in sedicesimi), a 125 BPM
         using Steps = std::vector<std::tuple<int, int, int>>;
-        auto events = [wavRate] (const Steps& steps)
+        auto events = [] (const Steps& steps)
         {
             std::vector<std::pair<int, int>> out;
             const auto sixteenth = wavRate * 60.0 / 125.0 / 4.0;

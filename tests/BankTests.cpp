@@ -9,8 +9,8 @@
 
 namespace
 {
-    constexpr double rate = 48000.0;
-    constexpr int block = 512;
+    static constexpr double rate = 48000.0;
+    static constexpr int block = 512;
 
     bool sameBits (float a, float b) { return std::memcmp (&a, &b, sizeof (float)) == 0; }
 

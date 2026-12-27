@@ -8,7 +8,7 @@
 
 namespace
 {
-    constexpr int block = 512;
+    static constexpr int block = 512;
 
     void set (ImplantProcessor& p, const char* id, float plain)
     {
@@ -76,7 +76,7 @@ namespace
 void runAyPlayerTests()
 {
     std::cout << "\nPlayer dell'AY\n";
-    constexpr double rate = 48000.0;
+    static constexpr double rate = 48000.0;
 
     {
         // La nota giusta (La 440), e niente anticipo: l'AY non ha il bug dell'ADSR
@@ -187,7 +187,7 @@ void runAyPlayerTests()
 
     {
         // Da ascoltare: dal plugin intero, a 44.1 kHz (con la patchbay di serie: il chip com'è, condensatore del C64)
-        constexpr double wavRate = TestAudio::sampleRate;
+        static constexpr double wavRate = TestAudio::sampleRate;
         const auto beat = (int) (wavRate * 0.125);
         bool written = true;
         auto save = [&written] (const juce::String& name, const std::vector<float>& left) { written = TestAudio::writeWav (name, left) && written; };

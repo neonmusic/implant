@@ -12,7 +12,7 @@
 
 namespace
 {
-    constexpr double pal = SidClock::pal;
+    static constexpr double pal = SidClock::pal;
 
     float toAudio (uint16_t out) { return ((float) out - 2048.0f) / 2048.0f * 0.5f; }
 

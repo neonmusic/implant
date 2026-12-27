@@ -9,8 +9,8 @@
 
 namespace
 {
-    constexpr double rate = TestAudio::sampleRate;
-    constexpr int block = 256;
+    static constexpr double rate = TestAudio::sampleRate;
+    static constexpr int block = 256;
 
     struct Played
     {

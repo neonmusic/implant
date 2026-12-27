@@ -12,8 +12,8 @@
 
 namespace
 {
-    constexpr double rate = 48000.0;
-    constexpr int block = 512;
+    static constexpr double rate = 48000.0;
+    static constexpr int block = 512;
 
     struct Take { std::vector<float> voice[4], osc[4], mix; };
 
@@ -382,7 +382,7 @@ void runPokeyTests()
 
     {
         // Da ascoltare (44.1 kHz). Il condensatore toglie la continua, come all'uscita del computer
-        constexpr double wavRate = TestAudio::sampleRate;
+        static constexpr double wavRate = TestAudio::sampleRate;
         bool written = true;
         auto save = [&written] (const juce::String& name, std::vector<float> samples, float gain)
         {

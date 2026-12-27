@@ -16,7 +16,7 @@
 
 namespace
 {
-    constexpr int block = 512;
+    static constexpr int block = 512;
     using Jack = Patchbay::Jack;
 
     // Un chip e la sua patchbay, come nel plugin: prima il chip calcola il blocco, poi la patchbay

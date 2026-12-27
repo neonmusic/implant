@@ -12,13 +12,13 @@
 
 namespace
 {
-    constexpr double rate = 48000.0;
-    constexpr int block = 512;
+    static constexpr double rate = 48000.0;
+    static constexpr int block = 512;
 
     // Dove stanno i campioni nella chip RAM
-    constexpr uint32_t silence = 0x0000, square = 0x0100, saw = 0x0200, pulse = 0x0300, sine = 0x0400, fast = 0x0500;
-    constexpr uint32_t blockA = 0x1000, blockB = 0x2000, volumes = 0x3000;
-    constexpr uint32_t kick = 0x10000, snare = 0x20000, hat = 0x30000;
+    static constexpr uint32_t silence = 0x0000, square = 0x0100, saw = 0x0200, pulse = 0x0300, sine = 0x0400, fast = 0x0500;
+    static constexpr uint32_t blockA = 0x1000, blockB = 0x2000, volumes = 0x3000;
+    static constexpr uint32_t kick = 0x10000, snare = 0x20000, hat = 0x30000;
 
     std::vector<int8_t> wave (int length, double (*shape) (double))
     {
@@ -33,7 +33,7 @@ namespace
     // Una batteria campionata a 8 bit, a 16574 Hz (il Do-3 di ProTracker, periodo 214)
     std::vector<int8_t> drum (int which)
     {
-        constexpr double drumRate = 16574.0;
+        static constexpr double drumRate = 16574.0;
         const auto seconds = which == 0 ? 0.30 : which == 1 ? 0.22 : 0.06;
         std::vector<int8_t> out ((size_t) (seconds * drumRate) & ~(size_t) 1);
         uint32_t noise = 0x1234567;
@@ -451,7 +451,7 @@ void runPaulaTests()
 
     {
         // Da ascoltare (44.1 kHz)
-        constexpr double wavRate = TestAudio::sampleRate;
+        static constexpr double wavRate = TestAudio::sampleRate;
         bool written = true;
         auto stereo = [&written] (const juce::String& name, const Take& take, float gain)
         {

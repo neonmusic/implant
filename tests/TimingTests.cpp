@@ -20,8 +20,8 @@ namespace
         set ("play_mode", (float) mode);
         set ("hard_restart", hardRestart ? 1.0f : 0.0f);
         set ("safe_output", 0.0f);
-        constexpr double rate = 48000.0;
-        constexpr int block = 441, step = 12000, length = 4800, notes = 24;
+        static constexpr double rate = 48000.0;
+        static constexpr int block = 441, step = 12000, length = 4800, notes = 24;
         p.prepareToPlay (rate, block);
 
         std::vector<float> env; // l'inviluppo della voce 1, come esce dal chip (ritardato dei 16 campioni)

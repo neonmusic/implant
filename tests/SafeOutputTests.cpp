@@ -12,7 +12,7 @@ void runSafeOutputTests()
 {
     std::cout << "\nSafe Output\n";
 
-    constexpr double rate = 48000.0;
+    static constexpr double rate = 48000.0;
     auto sine = [] (float amplitude, int length)
     {
         std::vector<float> x ((size_t) length);

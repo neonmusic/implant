@@ -10,7 +10,7 @@
 
 namespace
 {
-    constexpr int block = 512;
+    static constexpr int block = 512;
 
     std::unique_ptr<SidChip> makeChip (SidModel model, double sampleRate)
     {
@@ -79,7 +79,7 @@ namespace
 
     Distortion distortionOf (SidModel model, float amplitude)
     {
-        constexpr double internal = 192000.0, hz = 200.0, twoPi = 2.0 * ChipDsp::pi;
+        static constexpr double internal = 192000.0, hz = 200.0, twoPi = 2.0 * ChipDsp::pi;
         SidFilter filter;
         filter.setModel (model);
         filter.setSampleRate (internal);
@@ -173,7 +173,7 @@ void runSid6581Tests()
     {
         // La continua delle voci: nel 6581 lo zero della forma d'onda sta in basso, la voce porta una continua;
         // Osc (la forma d'onda digitale, come OSC3) resta centrato per tutti e due
-        constexpr double rate = 48000.0;
+        static constexpr double rate = 48000.0;
         double voiceMean[2] {}, oscMean[2] {};
         int i = 0;
 
@@ -197,7 +197,7 @@ void runSid6581Tests()
     {
         // I campioni a 4 bit: nessuna voce, solo il volume scritto 4000 volte al secondo (un'onda quadra).
         // Nel 6581 si sente forte, nell'8580 appena
-        constexpr double rate = 48000.0;
+        static constexpr double rate = 48000.0;
         double level[2] {};
         int i = 0;
 
@@ -229,7 +229,7 @@ void runSid6581Tests()
 
     {
         // Da ascoltare: la stessa musica sui due modelli
-        constexpr double wavRate = TestAudio::sampleRate;
+        static constexpr double wavRate = TestAudio::sampleRate;
         bool written = true;
 
         for (const auto model : { SidModel::mos8580, SidModel::mos6581 })

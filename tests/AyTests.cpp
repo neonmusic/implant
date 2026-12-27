@@ -11,8 +11,8 @@
 
 namespace
 {
-    constexpr double rate = 48000.0;
-    constexpr int block = 512;
+    static constexpr double rate = 48000.0;
+    static constexpr int block = 512;
 
     void tone (AyChip& chip, int channel, double hz)
     {
@@ -275,7 +275,7 @@ void runAyTests()
 
     {
         // Da ascoltare (44.1 kHz). Il condensatore della scheda toglie la continua, come sul computer vero
-        constexpr double wavRate = TestAudio::sampleRate;
+        static constexpr double wavRate = TestAudio::sampleRate;
         bool written = true;
         auto save = [&written] (const juce::String& name, std::vector<float> samples, float gain)
         {
